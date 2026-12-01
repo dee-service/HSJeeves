@@ -31,6 +31,8 @@ namespace HSJeeves
 		private readonly Settings _settings;
 		private readonly Tracking.TrackerService _service;
 		private readonly Tracking.ConcedeWatcher _concede;
+		private readonly Upload.ApiHealth _health;
+		private readonly Overlay.OverlayController _overlay;
 		private bool _warnedFolder;
 		private int _dryRunSeen;
 		private readonly ToolStripMenuItem _statusItem = new ToolStripMenuItem { Enabled = false };
@@ -108,6 +110,8 @@ namespace HSJeeves
 					? " - restart Hearthstone once to enable concede detection" : ""));
 			_concede = new Tracking.ConcedeWatcher(() => Tracking.HearthstonePaths.FindLogsDir(_settings.HearthstoneDirectory));
 			_service = new Tracking.TrackerService(new Tracking.RankReader(), _concede, new Upload.UploadQueue(_settings));
+			_health = new Upload.ApiHealth(_settings, _service.Queue);
+			_overlay = new Overlay.OverlayController(_settings, () => _health.Status);
 
 			_normal = LoadIcon();
 			var menu = new ContextMenuStrip();
@@ -215,7 +219,7 @@ namespace HSJeeves
 				return;
 			}
 			_form = new SettingsForm(_settings, _service.Queue);
-			_form.FormClosed += (s, e) => { _form = null; Refresh(); };
+			_form.FormClosed += (s, e) => { _form = null; _health.CheckNow(); Refresh(); };
 			_form.Show();
 		}
 
@@ -236,6 +240,8 @@ namespace HSJeeves
 		{
 			_refresh.Stop();
 			_updateTimer.Stop();
+			_overlay.Dispose();
+			_health.Dispose();
 			_service.Dispose();
 			_icon.Visible = false;
 			_icon.Dispose();
