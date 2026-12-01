@@ -15,6 +15,9 @@ namespace HSJeeves
 		public bool StartWithWindows { get; set; } = true;
 		// Small status pill over the Hearthstone window: online / server unreachable / token issue.
 		public bool ShowOverlay { get; set; } = true;
+		// Auto-squelch the opponent(s). Read by the separate HsMagic.AutoSquelch BepInEx plugin inside the game (it reads this file;
+		// the plugin must be installed, see its README). Opt-in: it runs code inside the game process, unlike the rest of HSJeeves.
+		public bool AutoSquelch { get; set; } = false;
 		// Optional: Hearthstone install folder, only needed when it cannot be found automatically (B1).
 		public string? HearthstoneDirectory { get; set; }
 		// Update notice: once a day, read the website's versions.json. Empty URL = no check; default is the Jeeves website. Nothing is installed automatically.
