@@ -13,6 +13,8 @@ namespace HSJeeves
 		public string ApiUrl { get; set; } = "https://dee-service.cc/API";
 		public bool DryRun { get; set; } = true; // safe default: no uploads until the HDT plugin is off (H2)
 		public bool StartWithWindows { get; set; } = true;
+		// Small status pill over the Hearthstone window: online / server unreachable / token issue.
+		public bool ShowOverlay { get; set; } = true;
 		// Optional: Hearthstone install folder, only needed when it cannot be found automatically (B1).
 		public string? HearthstoneDirectory { get; set; }
 		// Update notice: once a day, read the website's versions.json. Empty URL = no check; default is the Jeeves website. Nothing is installed automatically.
