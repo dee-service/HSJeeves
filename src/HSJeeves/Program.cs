@@ -114,7 +114,7 @@ namespace HSJeeves
 			var collection = new Collection.CollectionSync(_settings, new Collection.LiveCollectionSource(), new Collection.CollectionApi(_settings), queue);
 			_service = new Tracking.TrackerService(new Tracking.RankReader(), _concede, queue, collection);
 			_health = new Upload.ApiHealth(_settings, _service.Queue);
-			_overlay = new Overlay.OverlayController(_settings, () => _health.Status);
+			_overlay = new Overlay.OverlayController(_settings, () => _health.Status, () => _service.Collection?.CurrentNotice(DateTime.UtcNow));
 
 			_normal = LoadIcon();
 			var menu = new ContextMenuStrip();

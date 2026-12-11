@@ -10,14 +10,16 @@ namespace HSJeeves.Overlay
 	{
 		private readonly Settings _settings;
 		private readonly Func<OverlayStatus> _status;
+		private readonly Func<string?> _notice;
 		private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer { Interval = 500 };
 		private OverlayWindow? _window;
 		private bool _shown;
 
-		public OverlayController(Settings settings, Func<OverlayStatus> status)
+		public OverlayController(Settings settings, Func<OverlayStatus> status, Func<string?>? notice = null)
 		{
 			_settings = settings;
 			_status = status;
+			_notice = notice ?? (() => null);
 			_timer.Tick += (s, e) => Tick();
 			_timer.Start();
 		}
@@ -35,7 +37,9 @@ namespace HSJeeves.Overlay
 				}
 				if(_window == null)
 					_window = new OverlayWindow();
-				_window.SetStatus(_status());
+				var notice = _notice();
+				if(notice != null) _window.SetNotice(notice);
+				else _window.SetStatus(_status());
 				if(!_shown)
 				{
 					_window.Show();

@@ -309,5 +309,55 @@ namespace HSJeeves.Tests
 			Assert.True(File.Exists(file));
 			Assert.Equal("Deesnow#2794", (string)JObject.Parse(File.ReadAllText(file))["battleTag"]!);
 		}
+
+		private static CollectionReading Reading(int copies, int size)
+		{
+			var r = Reading5();
+			r.TotalCopies = copies; r.ExpectedCopies = copies;
+			r.Fingerprint = new CollectionFingerprint { Ready = true, CollectionSize = size };
+			return r;
+		}
+
+		[Fact]
+		public void NewCards_ShowTheOverlayNoticeFor5Seconds_ButNotTheFirstSync()
+		{
+			var (sync, h, src, _) = Make();
+			var t0 = DateTimeOffset.Now;
+			var at = RunUntilUpload(sync, h, Snap(), t0);
+			Assert.Null(sync.CurrentNotice(DateTime.UtcNow)); // startup sync: nothing new to announce
+
+			src.Fp = new CollectionFingerprint { Ready = true, CollectionSize = 10 };
+			src.Reading = Reading(10, 10);
+			Assert.True(RunUntilUpload(sync, h, Snap(), t0, at + 1, 200) > 0);
+			Assert.Equal("Your collection is updated", sync.CurrentNotice(DateTime.UtcNow));
+			Assert.Equal("Your collection is updated", sync.CurrentNotice(DateTime.UtcNow.AddSeconds(4)));
+			Assert.Null(sync.CurrentNotice(DateTime.UtcNow.AddSeconds(6)));
+		}
+
+		[Fact]
+		public void NoNewCards_NoNotice()
+		{
+			var (sync, h, src, _) = Make();
+			var t0 = DateTimeOffset.Now;
+			var at = RunUntilUpload(sync, h, Snap(), t0);
+			// Only the unopened packs changed (same copies), and the server stored it.
+			src.Fp = new CollectionFingerprint { Ready = true, CollectionSize = 5, UnopenedPacks = 5 };
+			src.Reading = Reading(5, 5);
+			Assert.True(RunUntilUpload(sync, h, Snap(), t0, at + 1, 200) > 0);
+			Assert.Null(sync.CurrentNotice(DateTime.UtcNow));
+		}
+
+		[Fact]
+		public void ServerUnchanged_NoNotice()
+		{
+			var (sync, h, src, _) = Make();
+			var t0 = DateTimeOffset.Now;
+			var at = RunUntilUpload(sync, h, Snap(), t0);
+			h.Body = "{\"result\":\"unchanged\"}";
+			src.Fp = new CollectionFingerprint { Ready = true, CollectionSize = 10 };
+			src.Reading = Reading(10, 10);
+			Assert.True(RunUntilUpload(sync, h, Snap(), t0, at + 1, 200) > 0);
+			Assert.Null(sync.CurrentNotice(DateTime.UtcNow));
+		}
 	}
 }

@@ -20,6 +20,17 @@ namespace HSJeeves.Collection
 		private readonly UploadQueue _queue;
 		private readonly CollectionSyncTracker _tracker = new CollectionSyncTracker();
 		private bool _wasValid;
+		// Faster than the tracker's 60 s default, but above the server's 30 s per-key limit (a 429 would only delay it).
+		public static readonly TimeSpan MinInterval = TimeSpan.FromSeconds(35);
+		private readonly System.Collections.Generic.Dictionary<string, int> _lastCopies = new System.Collections.Generic.Dictionary<string, int>();
+		private long _noticeUntilTicks;
+
+		public static readonly TimeSpan NoticeDuration = TimeSpan.FromSeconds(5);
+		public const string UpdatedNotice = "Your collection is updated";
+
+		// Text for the overlay while a fresh upload with new cards is being announced (5 s), else null.
+		public string? CurrentNotice(DateTime nowUtc) =>
+			nowUtc.Ticks < System.Threading.Interlocked.Read(ref _noticeUntilTicks) ? UpdatedNotice : null;
 
 		// For the tray menu (read from the UI thread).
 		public volatile string Status = "";
@@ -31,6 +42,7 @@ namespace HSJeeves.Collection
 			_source = source;
 			_api = api;
 			_queue = queue;
+			_tracker.MinInterval = MinInterval;
 		}
 
 		public void Tick(Snapshot snap, DateTimeOffset now)
@@ -110,6 +122,14 @@ namespace HSJeeves.Collection
 					case CollectionOutcome.Stale: // the server holds a newer snapshot: nothing to resend
 						_tracker.MarkSynced(c.Fingerprint, DateTime.UtcNow);
 						Status = "Card collection: synced " + now.ToString("HH:mm") + " (" + c.UniqueCards + " cards)";
+						// Announce only real news: the server stored it, and the account has more cards than at the last sync.
+						// Not the first sync of a session, not a booster-only change, not a craft or disenchant.
+						if(outcome == CollectionOutcome.Stored && _lastCopies.TryGetValue(req.AccountId, out var before) && c.TotalCopies > before)
+						{
+							System.Threading.Interlocked.Exchange(ref _noticeUntilTicks, (DateTime.UtcNow + NoticeDuration).Ticks);
+							Log.Info("overlay notice: collection updated (+" + (c.TotalCopies - before) + " copies)");
+						}
+						_lastCopies[req.AccountId] = c.TotalCopies;
 						Log.Info("collection sync (" + req.Reason + "): " + outcome + ", " + c.UniqueCards + " cards, " + c.TotalCopies + " copies, read " + c.ReadMilliseconds + " ms");
 						break;
 					case CollectionOutcome.Unauthorized:
