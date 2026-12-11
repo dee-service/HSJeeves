@@ -32,6 +32,13 @@ namespace HSJeeves.Overlay
 				: s == OverlayStatus.TokenIssue ? Red : Grey;
 		}
 
+		// A short message in place of the status (green dot), for example after a collection upload.
+		public void SetNotice(string text)
+		{
+			Label.Text = text;
+			Dot.Fill = Green;
+		}
+
 		// Bottom centre of the given client area (screen pixels), a few pixels above its bottom edge.
 		internal void PlaceBottomCenter(NativeMethods.RECT client)
 		{

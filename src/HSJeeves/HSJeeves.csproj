@@ -25,7 +25,7 @@
 
   <ItemGroup>
     <!-- Memory reader: HSMagic NuGet package from dee-service/HS-Magic (GitHub Packages; see nuget.config and docs/build.md). -->
-    <PackageReference Include="HSMagic" Version="1.0.1" />
+    <PackageReference Include="HSMagic" Version="1.1.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Security" />

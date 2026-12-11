@@ -15,6 +15,9 @@ namespace HSJeeves
 		public bool StartWithWindows { get; set; } = true;
 		// Small status pill over the Hearthstone window: online / server unreachable / token issue.
 		public bool ShowOverlay { get; set; } = true;
+		// Opt-in: send the card collection (cards owned per version, unopened packs) so the Discord bot can answer
+		// "how much dust do I have to spare". Off by default; see how-to.md.
+		public bool SyncCollection { get; set; } = false;
 		// Optional: Hearthstone install folder, only needed when it cannot be found automatically (B1).
 		public string? HearthstoneDirectory { get; set; }
 		// Update notice: once a day, read the website's versions.json. Empty URL = no check; default is the Jeeves website. Nothing is installed automatically.
