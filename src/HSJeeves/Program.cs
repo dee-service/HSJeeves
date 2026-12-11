@@ -38,6 +38,7 @@ namespace HSJeeves
 		private readonly ToolStripMenuItem _statusItem = new ToolStripMenuItem { Enabled = false };
 		private readonly ToolStripMenuItem _gameItem = new ToolStripMenuItem { Enabled = false };
 		private readonly ToolStripMenuItem _uploadItem = new ToolStripMenuItem { Enabled = false };
+		private readonly ToolStripMenuItem _collectionItem = new ToolStripMenuItem { Enabled = false, Visible = false };
 		private readonly Icon _normal;
 		private readonly Icon _warning = SystemIcons.Warning;
 		private readonly System.Windows.Forms.Timer _refresh = new System.Windows.Forms.Timer { Interval = 2000 };
@@ -109,7 +110,9 @@ namespace HSJeeves
 				(logConfig == Tracking.LogConfigResult.Created || logConfig == Tracking.LogConfigResult.Appended
 					? " - restart Hearthstone once to enable concede detection" : ""));
 			_concede = new Tracking.ConcedeWatcher(() => Tracking.HearthstonePaths.FindLogsDir(_settings.HearthstoneDirectory));
-			_service = new Tracking.TrackerService(new Tracking.RankReader(), _concede, new Upload.UploadQueue(_settings));
+			var queue = new Upload.UploadQueue(_settings);
+			var collection = new Collection.CollectionSync(_settings, new Collection.LiveCollectionSource(), new Collection.CollectionApi(_settings), queue);
+			_service = new Tracking.TrackerService(new Tracking.RankReader(), _concede, queue, collection);
 			_health = new Upload.ApiHealth(_settings, _service.Queue);
 			_overlay = new Overlay.OverlayController(_settings, () => _health.Status);
 
@@ -118,6 +121,7 @@ namespace HSJeeves
 			menu.Items.Add(_statusItem);
 			menu.Items.Add(_gameItem);
 			menu.Items.Add(_uploadItem);
+			menu.Items.Add(_collectionItem);
 			menu.Items.Add(new ToolStripSeparator());
 			menu.Items.Add("Settings...", null, (s, e) => OpenSettings());
 			menu.Items.Add("Open logs folder", null, (s, e) => OpenLogs());
@@ -131,7 +135,7 @@ namespace HSJeeves
 
 			_updateItem.Visible = false;
 			_updateItem.Click += (s, e) => { if(_update != null) OpenUrl(_update.PageUrl); };
-			menu.Items.Insert(3, _updateItem);
+			menu.Items.Insert(4, _updateItem);
 
 			_refresh.Tick += (s, e) => Refresh();
 			_refresh.Start();
@@ -197,6 +201,9 @@ namespace HSJeeves
 			}
 			else if(_concede.LogsDirFound)
 				_warnedFolder = false;
+			var cs = _service.Collection?.Status ?? "";
+			_collectionItem.Visible = cs.Length > 0;
+			_collectionItem.Text = cs;
 			_icon.Icon = warn ? _warning : _normal;
 			_icon.Text = Truncate("HSJeeves - " + (warn ? _uploadItem.Text : _service.HearthstoneStatus), 63); // tray tooltip limit
 

@@ -117,15 +117,26 @@ Everything is under `%APPDATA%\HSJeeves\`:
 | `settings.json` | Your settings. The API key is stored encrypted. |
 | `queue\` | Finished games waiting to be uploaded. |
 | `rejected\` | Games the server refused (bad data). |
-| `dryrun\` | Games written while Dry run was on. |
+| `dryrun\` | Games and collections written while Dry run was on. |
 | `logs\` | Daily log files, kept for 7 days. Tray menu > **Open logs folder**. The logs never contain your key. |
 
 ## What HSJeeves sends
 
 For each finished ranked match: a unique match ID, start and end time, format,
 result, whether a player conceded, your region and BattleTag, **the opponent's
-BattleTag**, and your rank before and after. It does not send chat, decks,
-friends or collection data.
+BattleTag**, and your rank before and after. It does not send chat, decks or
+friends.
+
+### Card collection (off by default)
+
+If you tick **Sync my card collection** in Settings, HSJeeves also sends which
+cards you own and how many copies of each (normal, golden, signature, diamond),
+plus your unopened packs. It does this when you start Hearthstone, after you
+open packs, craft or disenchant, and about once a day. It never reads it during
+a match. The Discord bot uses it to answer things like how much dust you could
+get from spare copies. Nothing is sent while the box is unticked, and in Dry run
+the data is only written to `dryrun\`. To have a stored collection deleted, ask
+the bot's owner (the server has a delete route for it).
 
 ## For developers
 

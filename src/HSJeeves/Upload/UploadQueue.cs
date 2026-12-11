@@ -40,6 +40,7 @@ namespace HSJeeves.Upload
 		}
 
 		public void ResetKeyRejected() => KeyRejected = false;
+		public void MarkKeyRejected() => KeyRejected = true; // also set by the collection upload
 
 		public void Flush()
 		{

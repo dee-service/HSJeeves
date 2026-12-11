@@ -19,6 +19,7 @@ namespace HSJeeves
 		private readonly CheckBox _auto = new CheckBox { Text = "Start with Windows", AutoSize = true };
 		private readonly CheckBox _updates = new CheckBox { Text = "Check for updates", AutoSize = true };
 		private readonly CheckBox _overlay = new CheckBox { Text = "Show status overlay over Hearthstone", AutoSize = true };
+		private readonly CheckBox _collection = new CheckBox { Text = "Sync my card collection to the Discord bot (owned cards, unopened packs)", AutoSize = true };
 		private readonly TextBox _hsDir = new TextBox();
 
 		public SettingsForm(Settings settings, UploadQueue queue)
@@ -34,7 +35,7 @@ namespace HSJeeves
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterScreen;
-			ClientSize = new Size(520, 358);
+			ClientSize = new Size(520, 386);
 			using(var s = typeof(SettingsForm).Assembly.GetManifestResourceStream("HSJeeves.ico"))
 				if(s != null) Icon = new Icon(s);
 
@@ -55,10 +56,11 @@ namespace HSJeeves
 			_updates.Location = new Point(300, 194);
 
 			_overlay.Location = new Point(16, 220);
+			_collection.Location = new Point(16, 246);
 
-			AddLabel("Hearthstone folder (only if not found automatically)", 16, 252);
-			_hsDir.SetBounds(16, 272, 400, 24);
-			var browse = new Button { Text = "Browse...", Location = new Point(424, 270), Size = new Size(80, 28) };
+			AddLabel("Hearthstone folder (only if not found automatically)", 16, 280);
+			_hsDir.SetBounds(16, 300, 400, 24);
+			var browse = new Button { Text = "Browse...", Location = new Point(424, 298), Size = new Size(80, 28) };
 			browse.Click += (s, e) =>
 			{
 				using(var d = new FolderBrowserDialog { Description = "Select the Hearthstone install folder" })
@@ -72,20 +74,21 @@ namespace HSJeeves
 					}
 			};
 
-			var save = new Button { Text = "Save", Location = new Point(344, 316), Size = new Size(76, 28) };
-			var cancel = new Button { Text = "Cancel", Location = new Point(428, 316), Size = new Size(76, 28) };
+			var save = new Button { Text = "Save", Location = new Point(344, 344), Size = new Size(76, 28) };
+			var cancel = new Button { Text = "Cancel", Location = new Point(428, 344), Size = new Size(76, 28) };
 			save.Click += (s, e) => { Apply(); Close(); };
 			cancel.Click += (s, e) => Close();
 			AcceptButton = save;
 			CancelButton = cancel;
 
-			Controls.AddRange(new Control[] { _url, _key, _show, test, _result, _dry, _auto, _updates, _overlay, _hsDir, browse, save, cancel });
+			Controls.AddRange(new Control[] { _url, _key, _show, test, _result, _dry, _auto, _updates, _overlay, _collection, _hsDir, browse, save, cancel });
 			_url.Text = settings.ApiUrl;
 			_key.Text = settings.Key;
 			_dry.Checked = settings.DryRun;
 			_auto.Checked = settings.StartWithWindows;
 			_updates.Checked = settings.CheckForUpdates;
 			_overlay.Checked = settings.ShowOverlay;
+			_collection.Checked = settings.SyncCollection;
 			_hsDir.Text = settings.HearthstoneDirectory ?? "";
 		}
 
@@ -114,6 +117,7 @@ namespace HSJeeves
 			_settings.StartWithWindows = _auto.Checked;
 			_settings.CheckForUpdates = _updates.Checked;
 			_settings.ShowOverlay = _overlay.Checked;
+			_settings.SyncCollection = _collection.Checked;
 			_settings.HearthstoneDirectory = string.IsNullOrWhiteSpace(_hsDir.Text) ? null : _hsDir.Text.Trim();
 			_settings.Save();
 			Autostart.Apply(_settings.StartWithWindows);

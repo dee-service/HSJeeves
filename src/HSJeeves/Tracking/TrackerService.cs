@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using HSJeeves.Collection;
 using HSJeeves.Upload;
 
 namespace HSJeeves.Tracking
@@ -12,6 +13,7 @@ namespace HSJeeves.Tracking
 		private readonly GameTracker _tracker = new GameTracker();
 		private readonly PendingGames _pending = new PendingGames();
 		private readonly UploadQueue _queue;
+		private readonly CollectionSync? _collection;
 		private readonly Timer _timer;
 		private DateTimeOffset _lastFlush = DateTimeOffset.MinValue;
 		private bool _wasInGame;
@@ -24,9 +26,11 @@ namespace HSJeeves.Tracking
 		public volatile string LastGame = "No game yet";
 		public volatile bool InGame;
 		public UploadQueue Queue => _queue;
+		public CollectionSync? Collection => _collection;
 
-		public TrackerService(ISnapshotSource source, ConcedeWatcher concede, UploadQueue queue)
+		public TrackerService(ISnapshotSource source, ConcedeWatcher concede, UploadQueue queue, CollectionSync? collection = null)
 		{
+			_collection = collection;
 			_source = source;
 			_concede = concede;
 			_queue = queue;
@@ -81,6 +85,8 @@ namespace HSJeeves.Tracking
 					_queue.Enqueue(PayloadBuilder.Build(r.Game, r.Conceded));
 					queued = true;
 				}
+				_collection?.Tick(snap, now);
+
 				if(queued || now - _lastFlush > TimeSpan.FromMinutes(1))
 				{
 					_lastFlush = now;

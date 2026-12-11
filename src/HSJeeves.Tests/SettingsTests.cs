@@ -10,6 +10,7 @@ using Xunit;
 
 namespace HSJeeves.Tests
 {
+	[Collection("data-folder")] // these share the HSJEEVES_DATA folder: not in parallel
 	public class SettingsTests
 	{
 		static SettingsTests()
