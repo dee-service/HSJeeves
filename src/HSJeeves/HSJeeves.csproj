@@ -12,7 +12,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>HSJeeves</AssemblyName>
     <RootNamespace>HSJeeves</RootNamespace>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <!-- Without this the SDK appends "+<git hash>" to the product version (tray menu, User-Agent). -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>Assets\HSJeeves.ico</ApplicationIcon>
