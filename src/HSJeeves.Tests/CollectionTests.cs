@@ -15,14 +15,10 @@ using Xunit;
 
 namespace HSJeeves.Tests
 {
-	[Collection("data-folder")] // these share the HSJEEVES_DATA folder: not in parallel
+	// Shares one app-data folder (AppPaths) with the other [Collection("AppData")] classes: run them serially.
+	[Collection("AppData")]
 	public class CollectionTests
 	{
-		static CollectionTests()
-		{
-			Environment.SetEnvironmentVariable("HSJEEVES_DATA", Path.Combine(Path.GetTempPath(), "hsjeeves-coll-tests-" + Guid.NewGuid()));
-		}
-
 		private const string Account = "144115198130930503:52368826";
 
 		private sealed class FakeHandler : HttpMessageHandler
